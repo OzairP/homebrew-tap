@@ -1,0 +1,37 @@
+name: Update Swarm formula
+on:
+  schedule:
+    - cron: '37 10 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Propose a new verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo=OzairP/opencode-multitask
+          release=$(gh api "repos/$repo/releases/latest")
+          tag=$(jq -r .tag_name <<< "$release")
+          [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          file=Formula/opencode-swarm.rb
+          current=$(awk -F'"' '/^  version / {print $2}' "$file")
+          version=${tag#v}
+          [[ $current != "$version" ]] || exit 0
+          [[ $(printf '%s\n' "$current" "$version" | sort -V | tail -1) == "$version" ]]
+          archive="opencode-multitask-$version-darwin-arm64.tar.gz"
+          digest=$(jq -er --arg name "$archive" '.assets[] | select(.name==$name) | .digest' <<< "$release")
+          [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
+          branch="swarm-$tag"
+          if git ls-remote --exit-code --heads origin "$branch"; then exit 0; fi
+          git switch -c "$branch"
+          sed -i -e "s/$current/$version/g" -e "s/^  sha256 .*/  sha256 \"${digest#sha256:}\"/" "$file"
+          ruby -c "$file"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -am "chore: update Swarm to $tag"
+          git push origin "$branch"
+          gh pr create --head "$branch" --title "Update Swarm to $tag" --body "Check the [release](https://github.com/$repo/releases/tag/$tag) and test the formula on Apple Silicon before merging."
