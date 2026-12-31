@@ -1,9 +1,9 @@
 class OpencodeSwarm < Formula
   desc "Parallel worker coordination and native transcripts for OpenCode"
   homepage "https://github.com/OzairP/opencode-multitask"
-  url "https://github.com/OzairP/opencode-multitask/releases/download/v0.9.1/opencode-multitask-0.9.1-darwin-arm64.tar.gz"
-  version "0.9.1"
-  sha256 "3fd15b650739a62dd440040c06f510c58a9a04e4abb33dd3a4d394d1894fd5e2"
+  url "https://github.com/OzairP/opencode-multitask/releases/download/v0.9.2/opencode-multitask-0.9.2-darwin-arm64.tar.gz"
+  version "0.9.2"
+  sha256 "735002bdb34770637e371607b3ac6b5bb03db177af4197056af8c6d62afc25c2"
 
   depends_on arch: :arm64
   depends_on :macos
